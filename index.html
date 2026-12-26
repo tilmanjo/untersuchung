@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Körperliche Untersuchung – Befundgenerator</title>
+  <title>Körperliche Untersuchung – Schnell-Generator</title>
   <style>
     :root {
       --primary: #0f766e;
-      --primary-hover: #0d9488;
+      --primary-light: #ccfbf1;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
+      --muted: #475569;
+      --border: #cbd5e1;
     }
     * { box-sizing: border-box; }
     body {
@@ -20,837 +20,523 @@
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 16px;
-      line-height: 1.5;
+      padding: 12px;
+      line-height: 1.4;
     }
-    .container {
-      max-width: 820px;
+    .layout {
+      max-width: 1180px;
       margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 14px;
+      align-items: start;
     }
-    header {
-      text-align: center;
-      margin-bottom: 16px;
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
     }
-    header h1 {
-      font-size: 1.4rem;
-      margin: 0 0 4px 0;
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
       color: var(--primary);
+      margin: 0 0 8px 0;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #e2e8f0;
     }
-    header p {
-      margin: 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-    .progress-bar {
-      height: 6px;
-      background: var(--border);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      width: 10%;
-      transition: width 0.25s ease;
-    }
-    .tabs {
+    .row {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 16px;
-      justify-content: center;
+      align-items: center;
+      gap: 6px 8px;
+      margin-bottom: 6px;
     }
-    .tab-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      color: var(--muted);
-      transition: all 0.15s;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: white;
-      border-color: var(--primary);
+    .row:last-child { margin-bottom: 0; }
+    .row-label {
+      font-size: 0.82rem;
       font-weight: 600;
+      color: var(--muted);
+      min-width: 95px;
     }
-    .line {
-      display: none;
-      background: var(--card);
-      padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-      border: 1px solid var(--border);
+    /* Pill-Buttons statt klobiger Radio/Checkbox-Listen */
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      align-items: center;
     }
-    .line.active {
-      display: block;
-    }
-    .line h2 {
-      margin-top: 0;
-      font-size: 1.15rem;
-      color: var(--primary);
-      border-bottom: 2px solid var(--bg);
-      padding-bottom: 8px;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-    }
-    .set {
+    .pills label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       background: #f8fafc;
       border: 1px solid var(--border);
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 12px;
-    }
-    .set-title {
-      font-weight: 600;
-      font-size: 0.88rem;
-      margin-bottom: 8px;
-      color: #334155;
-      display: block;
-    }
-    label {
-      display: block;
-      font-size: 0.9rem;
-      margin-bottom: 5px;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.82rem;
       cursor: pointer;
+      user-select: none;
+      transition: all 0.12s;
+    }
+    .pills label:hover {
+      border-color: var(--primary);
+    }
+    .pills input {
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .pills label:has(input:checked) {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: #134e4a;
+      font-weight: 600;
     }
     input[type="text"] {
-      border: 1px solid #cbd5e1;
+      border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 0.9rem;
-      width: 140px;
-      max-width: 100%;
+      padding: 3px 6px;
+      font-size: 0.82rem;
+      width: 110px;
     }
-    input[type="text"].short {
-      width: 65px;
-    }
-    .nav-btns {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 20px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-    .btn {
-      background: var(--primary);
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background 0.15s;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .btn-secondary {
-      background: #e2e8f0;
-      color: #334155;
-    }
-    .btn-secondary:hover { background: #cbd5e1; }
-    .output-card {
+    input[type="text"].short { width: 52px; }
+    /* Sticky Output Box */
+    .output-col {
+      position: sticky;
+      top: 12px;
       background: var(--card);
-      margin-top: 20px;
-      padding: 18px;
-      border-radius: 12px;
       border: 2px solid var(--primary);
-      box-shadow: 0 2px 10px rgba(15,118,110,0.08);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.08);
     }
     .output-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+      margin-bottom: 8px;
       gap: 8px;
     }
-    .output-header h3 {
+    .output-header h2 {
+      font-size: 0.95rem;
       margin: 0;
-      font-size: 1rem;
       color: var(--primary);
     }
     #output {
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 14px;
-      min-height: 110px;
-      font-size: 0.92rem;
+      padding: 10px;
+      font-size: 0.86rem;
       white-space: pre-wrap;
+      min-height: 210px;
+      margin-bottom: 10px;
     }
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #0d9488; }
+    .btn-reset {
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .btn-reset:hover { background: #cbd5e1; }
     .copy-feedback {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--primary);
       font-weight: 600;
-      margin-left: 8px;
     }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <header>
-    <h1>Körperliche Untersuchung</h1>
-    <p>Befunde durchklicken & fertigen Text unten kopieren</p>
-  </header>
+<div class="layout">
+  <div class="form-col" id="formCol">
 
-  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-  <div class="tabs" id="tabs"></div>
-
-  <!-- 1. AZ & EZ -->
-  <div id="line1" class="line active" data-title="1. AZ / EZ">
-    <h2>1. Allgemeinzustand & Orientierung</h2>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Vigilanz</span>
-        <label><input type="radio" name="AZ" value="Pat. wach, " checked> wach</label>
-        <label><input type="radio" name="AZ" value="Pat. somnolent, "> somnolent</label>
-        <label><input type="radio" name="AZ" value="Pat. soporös, "> soporös</label>
-        <label><input type="radio" name="AZ" value="Pat. komatös, "> komatös</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Orientierung</span>
-        <label><input type="radio" name="Orientierung" value="zu Zeit und Ort orientiert, " checked> zu Zeit und Ort orientiert</label>
-        <label><input type="radio" name="Orientierung" value="zu Ort, nicht zu Zeit orientiert, "> zu Ort, nicht zu Zeit</label>
-        <label><input type="radio" name="Orientierung" value="zu Zeit, nicht zu Ort orientiert, "> zu Zeit, nicht zu Ort</label>
-        <label><input type="radio" name="Orientierung" value="fraglich orientiert, "> fraglich orientiert</label>
-        <label><input type="radio" name="Orientierung" value="nicht orientiert, "> nicht orientiert</label>
-        <label><input type="radio" name="Orientierung" value="Orientierung nicht beurteilbar, "> nicht beurteilbar</label>
-      </div>
-    </div>
-    <div class="set">
-      <span class="set-title">AZ und Ernährungszustand (EZ)</span>
-      <label><input type="radio" name="EZ" value="in reduziertem AZ und adipösem EZ." checked> in reduziertem AZ und adipösem EZ</label>
-      <label><input type="radio" name="EZ" value="in reduziertem AZ und normalem EZ."> in reduziertem AZ und normalem EZ</label>
-      <label><input type="radio" name="EZ" value="in reduziertem AZ und reduziertem EZ."> in reduziertem AZ und reduziertem EZ</label>
-      <label><input type="radio" name="EZ" value="in reduziertem AZ und kachektischem EZ."> in reduziertem AZ und kachektischem EZ</label>
-    </div>
-    <div class="nav-btns">
-      <span></span>
-      <button class="btn weiter">Weiter →</button>
-    </div>
-  </div>
-
-  <!-- 2. Cor -->
-  <div id="line2" class="line" data-title="2. Cor">
-    <h2>2. Cor (Herz)</h2>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Frequenz</span>
-        <label><input type="radio" name="corFreq" value="Cor: Normofrequent, " checked> normofrequent</label>
-        <label><input type="radio" name="corFreq" value="Cor: Tachykard, "> tachykard</label>
-        <label><input type="radio" name="corFreq" value="Cor: Bradykard, "> bradykard</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Rhythmus</span>
-        <label><input type="radio" name="corRhyth" value="rhythmisch. " checked> rhythmisch</label>
-        <label><input type="radio" name="corRhyth" value="arrhythmisch. "> arrhythmisch</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Herztöne (Lautstärke)</span>
-        <label><input type="radio" name="htLaut" value="Herztöne normal laut, " checked> normal</label>
-        <label><input type="radio" name="htLaut" value="Herztöne leise, "> leise</label>
-        <label><input type="radio" name="htLaut" value="Herztöne laut, "> laut</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Spaltung</span>
-        <label><input type="radio" name="htSpalt" value="nicht gespalten. " checked> nicht gespalten</label>
-        <label><input type="radio" name="htSpalt" value="gespaltener 1. Herzton. "> gespaltener 1. Herzton</label>
-        <label><input type="radio" name="htSpalt" value="gespaltener 2. Herzton. "> gespaltener 2. Herzton</label>
-      </div>
-    </div>
-    <div class="set">
-      <span class="set-title">Herzgeräusche</span>
-      <label><input type="radio" name="HG" value="Keine Herzgeräusche." checked> Keine Herzgeräusche</label>
-      <label><input type="radio" name="HG" value="Herzgeräusch: "> Herzgeräusch: <input type="text" id="hgText" placeholder="z. B. Systolikum..."></label>
-    </div>
-    <div class="nav-btns">
-      <button class="btn btn-secondary back">← Zurück</button>
-      <button class="btn weiter">Weiter →</button>
-    </div>
-  </div>
-
-  <!-- 3. Pulmo -->
-  <div id="line3" class="line" data-title="3. Pulmo">
-    <h2>3. Pulmo (Lunge)</h2>
-    <div class="set">
-      <span class="set-title">Atemfrequenz</span>
-      Pulmo: AF <input type="text" id="af" class="short" placeholder="z. B. 16"> /min.
-    </div>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Zwerchfell</span>
-        <label><input type="radio" name="zwerchfell" value="Thorax asymmetrisch, Zwerchfell links tiefer stehend als rechts, "> Thorax asymmetrisch, li tiefer</label>
-        <label><input type="radio" name="zwerchfell" value="Thorax asymmetrisch, Zwerchfell rechts tiefer stehend als links, "> Thorax asymmetrisch, re tiefer</label>
-        <label><input type="radio" name="zwerchfell" value="Zwerchfelle tiefstehend, "> Zwerchfelle tiefstehend</label>
-        <label><input type="radio" name="zwerchfell" value="Zwerchfelle hochstehend, "> Zwerchfelle hochstehend</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Atemverschieblichkeit</span>
-        <label><input type="radio" name="atemverschieb" value="bilateral wenig atemverschieblich. "> bilateral wenig</label>
-        <label><input type="radio" name="atemverschieb" value="rechts gut atemverschieblich, links nicht atemverschieblich. "> re gut, li nicht</label>
-        <label><input type="radio" name="atemverschieb" value="links gut atemverschieblich, rechts nicht atemverschieblich. "> li gut, re nicht</label>
-      </div>
-    </div>
-    <div class="set">
-      <span class="set-title">Klopfschall & Atemgeräusch (Normal: VAG bds.)</span>
-      <label><input type="checkbox" name="pulmoAg" value="Abgeschwächter Klopfschall. "> Abgeschwächter Klopfschall</label>
-      <label><input type="checkbox" name="pulmoAg" value="Hypersonorer Klopfschall. "> Hypersonorer Klopfschall</label>
-      <label><input type="checkbox" name="pulmoAg" value="Sehr leises Atemgeräusch ubiquitär. "> Sehr leises Atemgeräusch ubiquitär</label>
-      <label><input type="checkbox" name="pulmoAg" value="Leises Atemgeräusch ubiquitär. "> Leises Atemgeräusch ubiquitär</label>
-      <label><input type="checkbox" name="pulmoAg" value="Abgeschwächtes Atemgeräusch. "> Abgeschwächtes Atemgeräusch</label>
-      <label><input type="checkbox" name="pulmoAg" value="Verstärktes Atemgeräusch. "> Verstärktes Atemgeräusch</label>
-    </div>
-    <div class="set">
-      <span class="set-title">Nebengeräusche (Normal: Keine RGs.)</span>
-      <label><input type="checkbox" name="pulmoRg" value="Brummen und Giemen. "> Brummen und Giemen</label>
-      <label><input type="checkbox" name="pulmoRg" value="Giemen. "> Giemen</label>
-      <label><input type="checkbox" name="pulmoRg" value="Brummen. "> Brummen</label>
-      <label><input type="checkbox" name="pulmoRg" value="Feuchte RGs. "> Feuchte RGs</label>
-      <label><input type="checkbox" name="pulmoRg" value="Feuchte grobblasige RGs. "> Feuchte grobblasige RGs</label>
-      <label><input type="checkbox" name="pulmoRg" value="Feuchte klingende feinblasige RGs. "> Feuchte klingende feinblasige RGs</label>
-      <label><input type="checkbox" name="pulmoRg" value="Knisterrascheln. "> Knisterrascheln</label>
-    </div>
-    <div class="nav-btns">
-      <button class="btn btn-secondary back">← Zurück</button>
-      <button class="btn weiter">Weiter →</button>
-    </div>
-  </div>
-
-  <!-- 4. Abdomen -->
-  <div id="line4" class="line" data-title="4. Abdomen">
-    <h2>4. Abdomen</h2>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Bauchdecke</span>
-        <label><input type="radio" name="bd" value="Abdomen: BD weich, " checked> weich</label>
-        <label><input type="radio" name="bd" value="Abdomen: BD bretthart, "> bretthart</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Abwehrspannung</span>
-        <label><input type="radio" name="abwehr" value="keine Abwehrspannung, " checked> keine Abwehrspannung</label>
-        <label><input type="radio" name="abwehr" value="ubiquitäre Abwehrspannung, "> ubiquitäre Abwehrspannung</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Resistenzen</span>
-        <label><input type="radio" name="res" value="keine pathologischen Resistenzen. " checked> keine Resistenzen</label>
-        <label><input type="radio" name="res" value="Resistenz tastbar: "> Resistenz: <input type="text" id="resText" placeholder="Lokalisation"></label>
-      </div>
-      <div class="set">
-        <span class="set-title">Druckschmerz</span>
-        <label><input type="radio" name="ds" value="Kein Druckschmerz. " checked> Kein Druckschmerz</label>
-        <label><input type="radio" name="ds" value="Druckschmerz über dem Epigastrium. "> Epigastrium</label>
-        <label><input type="radio" name="ds" value="Druckschmerz über dem linken Unterbauch. "> linker Unterbauch</label>
-        <label><input type="radio" name="ds" value="Druckschmerz über dem rechten Unterbauch. "> rechter Unterbauch</label>
-        <label><input type="radio" name="ds" value="Druckschmerz über dem rechten Oberbauch. "> rechter Oberbauch</label>
-        <label><input type="radio" name="ds" value="Druckschmerz über dem linken Oberbauch. "> linker Oberbauch</label>
-        <label><input type="radio" name="ds" value="Diffuser Druckschmerz ubiquitär. "> ubiquitär</label>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Darmgeräusche</span>
-        <label><input type="radio" name="dg" value="Darmgeräusche normal " checked> normal</label>
-        <label><input type="radio" name="dg" value="Darmgeräusche lebhaft "> lebhaft</label>
-        <label><input type="radio" name="dg" value="Darmgeräusche spärlich "> spärlich</label>
-        <label><input type="radio" name="dg" value="Totenstille "> Totenstille</label>
-        <label><input type="radio" name="dg" value="Hyperperistaltik "> Hyperperistaltik</label>
-        <label><input type="radio" name="dg" value="Hochgestellte Darmgeräusche "> hochgestellt</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Quadranten</span>
-        <label><input type="radio" name="dgQuad" value="in allen 4 Quadranten. " checked> in allen 4 Quadranten</label>
-        <label><input type="radio" name="dgQuad" value="ubiquitär. "> ubiquitär</label>
-        <label><input type="radio" name="dgQuad" value="in den oberen Quadranten. "> in den oberen Quadranten</label>
-        <label><input type="radio" name="dgQuad" value="in den unteren Quadranten. "> in den unteren Quadranten</label>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Sonstiges / Hernien</span>
-        <label><input type="checkbox" name="abdExtra" value="Meteorismus, "> Meteorismus</label>
-        <label><input type="checkbox" name="abdExtra" value="Undulation, "> Undulation</label>
-        <label><input type="checkbox" name="abdExtra" value="Nabelhernie. "> Nabelhernie</label>
-        <label><input type="checkbox" name="abdExtra" value="Leistenhernie rechts. "> Leistenhernie rechts</label>
-        <label><input type="checkbox" name="abdExtra" value="Leistenhernie links. "> Leistenhernie links</label>
-        <label><input type="checkbox" name="abdExtra" value="Narbenhernie. "> Narbenhernie</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Nieren & Milz</span>
-        <label><input type="checkbox" name="nierenMilz" value="Milz vergrößert tastbar. "> Milz vergrößert</label>
-        <label><input type="checkbox" name="nierenMilz" value="Niere rechts vergrößert tastbar. "> Niere re vergrößert</label>
-        <label><input type="checkbox" name="nierenMilz" value="Niere links vergrößert tastbar. "> Niere li vergrößert</label>
-        <label><input type="checkbox" name="nierenMilz" value="Nieren beidseits vergrößert tastbar. "> Nieren bds. vergrößert</label>
-        <hr style="border:0;border-top:1px solid #e2e8f0;margin:8px 0;">
-        <label><input type="radio" name="nks" value="Nierenlager bds. klopfschmerzfrei. " checked> Kein Nierenklopfschmerz</label>
-        <label><input type="radio" name="nks" value="Nierenklopfschmerz rechts. "> NKS rechts</label>
-        <label><input type="radio" name="nks" value="Nierenklopfschmerz links. "> NKS links</label>
-        <label><input type="radio" name="nks" value="Nierenklopfschmerz bds. "> NKS bds.</label>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Leber (cm unter Rippenbogen)</span>
-        <label><input type="radio" name="leberCm" value="Leber 1 cm unterhalb des Rippenbogens, "> 1 cm</label>
-        <label><input type="radio" name="leberCm" value="Leber 2 cm unterhalb des Rippenbogens, "> 2 cm</label>
-        <label><input type="radio" name="leberCm" value="Leber 3 cm unterhalb des Rippenbogens, " checked> 3 cm</label>
-        <label><input type="radio" name="leberCm" value="Leber 4 cm unterhalb des Rippenbogens, "> 4 cm</label>
-        <label><input type="radio" name="leberCm" value="Leber 5 cm unterhalb des Rippenbogens, "> 5 cm</label>
-        <label><input type="radio" name="leberCm" value="Leber 6 cm unterhalb des Rippenbogens, "> 6 cm</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Leberkonsistenz</span>
-        <label><input type="radio" name="leberKons" value="normale Konsistenz. " checked> normale Konsistenz</label>
-        <label><input type="radio" name="leberKons" value="derbe Konsistenz. "> derbe Konsistenz</label>
-        <label><input type="radio" name="leberKons" value="derbe Konsistenz, knotenförmige Veränderungen tastbar. "> derb, knotenförmig</label>
-      </div>
-    </div>
-    <div class="set">
-      <span class="set-title">Rektal digitale Untersuchung (DRU)</span>
-      <label><input type="checkbox" name="dru" value="Unauffällige rektal digitale Untersuchung. "> Unauffällig</label>
-      <label><input type="checkbox" name="dru" value="In der rektal digitalen Untersuchung Resistenz tastbar. "> Resistenz tastbar</label>
-      <label><input type="checkbox" name="dru" value="Blut am Fingerling in der rektal digitalen Untersuchung. "> Blut am Fingerling</label>
-      <label><input type="checkbox" name="dru" value="Schwarzer Stuhlgang in der rektal digitalen Untersuchung. "> Schwarzer Stuhlgang</label>
-    </div>
-    <div class="nav-btns">
-      <button class="btn btn-secondary back">← Zurück</button>
-      <button class="btn weiter">Weiter →</button>
-    </div>
-  </div>
-
-  <!-- 5. Kopf/Hals -->
-  <div id="line5" class="line" data-title="5. Kopf/Hals">
-    <h2>5. Kopf / Hals</h2>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Kopf/Hals Beweglichkeit</span>
-        <label><input type="radio" name="Kopf" value="Kopf/Hals: Frei beweglich, "> frei beweglich</label>
-        <label><input type="radio" name="Kopf" value="Kopf/Hals: Eingeschränkt beweglich, "> eingeschränkt</label>
-        <label><input type="radio" name="Kopf" value="Kopf/Hals: Steif, "> steif</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Schädel</span>
-        <label><input type="radio" name="schadel" value="Schädel ohne äußere Verletzungen. "> ohne äußere Verletzungen</label>
-        <label><input type="radio" name="schadel" value="Schädel mit linksseitigen Hämatomen. "> linksseitig Hämatome</label>
-        <label><input type="radio" name="schadel" value="Schädel mit rechtsseitigen Hämatomen. "> rechtsseitig Hämatome</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Visus</span>
-        <label><input type="radio" name="Visus00" value="Visus intakt, "> intakt</label>
-        <label><input type="radio" name="Visus00" value="Visus linksseitig eingeschränkt, "> links eingeschränkt</label>
-        <label><input type="radio" name="Visus00" value="Visus rechtsseitig eingeschränkt, "> rechts eingeschränkt</label>
-        <label><input type="radio" name="Visus00" value="Visus beidseits eingeschränkt, "> bds. eingeschränkt</label>
-        <label><input type="radio" name="Visus00" value="Visus nicht beurteilbar, "> nicht beurteilbar</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Konjunktiven</span>
-        <label><input type="radio" name="konj" value="Konjunktiven rosig. "> rosig</label>
-        <label><input type="radio" name="konj" value="Konjunktiven blass. "> blass</label>
-        <label><input type="radio" name="konj" value="Konjunktiven ikterisch. "> ikterisch</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Pupillen (Weite & Symmetrie)</span>
-        <label><input type="radio" name="pupille" value="Pupillen mittelweit, "> mittelweit</label>
-        <label><input type="radio" name="pupille" value="Pupillen eng, "> eng</label>
-        <label><input type="radio" name="pupille" value="Pupillen weit, "> weit</label>
-        <hr style="border:0;border-top:1px solid #e2e8f0;margin:6px 0;">
-        <label><input type="radio" name="pupille1" value="isokor, "> isokor</label>
-        <label><input type="radio" name="pupille1" value="anisokor re > li, "> anisokor re > li</label>
-        <label><input type="radio" name="pupille1" value="anisokor li > re, "> anisokor li > re</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Pupillenreaktion</span>
-        <label><input type="radio" name="pupille2" value="reaktiv auf Licht und Konvergenz. "> reaktiv bds.</label>
-        <label><input type="radio" name="pupille2" value="rechts nicht reaktiv auf Licht und Konvergenz. "> re nicht reaktiv</label>
-        <label><input type="radio" name="pupille2" value="links nicht reaktiv auf Licht und Konvergenz. "> li nicht reaktiv</label>
-        <label><input type="radio" name="pupille2" value="beidseits nicht reaktiv auf Licht und Konvergenz. "> bds. nicht reaktiv</label>
-        <label><input type="radio" name="pupille2" value="beidseits nur schwach reaktiv auf Licht und Konvergenz. "> bds. schwach reaktiv</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Zunge & Rachen</span>
-        <label><input type="radio" name="Zunge" value="Zunge feucht. "> Zunge feucht</label>
-        <label><input type="radio" name="Zunge" value="Zunge trocken. "> Zunge trocken</label>
-        <label><input type="radio" name="Zunge" value="Zunge belegt. "> Zunge belegt</label>
-        <hr style="border:0;border-top:1px solid #e2e8f0;margin:6px 0;">
-        <label><input type="radio" name="Rachen" value="Rachen nicht entzündet. "> Rachen nicht entzündet</label>
-        <label><input type="radio" name="Rachen" value="Entzündete Gaumenmandeln. "> Entzündete Gaumenmandeln</label>
-        <label><input type="radio" name="Rachen" value="Rachen nicht einsehbar. "> nicht einsehbar</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Foetor & Schilddrüse</span>
-        <label><input type="radio" name="Foetor" value="Kein Foetor. "> Kein Foetor</label>
-        <label><input type="radio" name="Foetor" value="Foetor ex ore. "> Foetor ex ore</label>
-        <label><input type="radio" name="Foetor" value="Foetor hepaticus. "> Foetor hepaticus</label>
-        <label><input type="radio" name="Foetor" value="Foetor uraemicus. "> Foetor uraemicus</label>
-        <hr style="border:0;border-top:1px solid #e2e8f0;margin:6px 0;">
-        <label><input type="radio" name="Schild" value="Schilddrüse nicht vergrößert. "> SD nicht vergrößert</label>
-        <label><input type="radio" name="Schild" value="Schilddrüse leicht vergrößert. "> SD leicht vergrößert</label>
-        <label><input type="radio" name="Schild" value="Schilddrüse stark vergrößert, Pat. mit Schluckbeschwerden. "> SD stark vergrößert</label>
-      </div>
-    </div>
-    <div class="nav-btns">
-      <button class="btn btn-secondary back">← Zurück</button>
-      <button class="btn weiter">Weiter →</button>
-    </div>
-  </div>
-
-  <!-- 6. Haut -->
-  <div id="line6" class="line" data-title="6. Haut">
-    <h2>6. Haut & Lymphknoten</h2>
-    <div class="set">
-      <span class="set-title">Haut und Schleimhäute</span>
-      <label><input type="radio" name="Haut1" value="Haut: Haut und Schleimhäute gut durchblutet, "> gut durchblutet</label>
-      <label><input type="radio" name="Haut1" value="Haut: Haut und Schleimhäute blass, "> blass</label>
-      <label><input type="radio" name="Haut1" value="Haut: Haut und Schleimhäute trocken, "> trocken</label>
-      <label><input type="radio" name="Haut1" value="Haut: Haut und Schleimhäute ikterisch, "> ikterisch</label>
-    </div>
-    <div class="set">
-      <span class="set-title">Hautveränderungen</span>
-      <label><input type="radio" name="Haut" value="Keine Hautveränderungen sichtbar. "> Keine Hautveränderungen sichtbar</label>
-      <label><input type="radio" name="Haut" value="Druckstellen ##. "> Druckstellen ##</label>
-      <label><input type="radio" name="Haut" value="Wunde ##. "> Wunde ##</label>
-      <label><input type="radio" name="Haut" value="Andere Hautveränderungen ##. "> Andere Hautveränderungen ##</label>
-    </div>
-    <div class="set">
-      <span class="set-title">Lymphknoten</span>
-      <label><input type="radio" name="lymph" value="Lymphknoten nicht vergrößert, nicht druckschmerzhaft, gut verschieblich. "> nicht vergrößert, gut verschieblich</label>
-      <label><input type="radio" name="lymph" value="Lymphknoten im Halsbereich vergrößert, druckschmerzhaft, nicht verschieblich. "> Halsbereich vergrößert</label>
-      <label><input type="radio" name="lymph" value="Lymphknoten in der Leiste vergrößert, druckschmerzhaft, nicht verschieblich. "> Leiste vergrößert</label>
-      <label><input type="radio" name="lymph" value="Lymphknoten ##. "> Sonstige ##</label>
-    </div>
-    <div class="nav-btns">
-      <button class="btn btn-secondary back">← Zurück</button>
-      <button class="btn weiter">Weiter →</button>
-    </div>
-  </div>
-
-  <!-- 7. Bewegungsapparat -->
-  <div id="line7" class="line" data-title="7. Extremitäten">
-    <h2>7. Bewegungsapparat & Gefäße</h2>
-    <div class="set">
-      <span class="set-title">Temperatur der Extremitäten</span>
-      <label><input type="radio" name="extrem" value="Bewegungsapparat: Extremitäten warm, "> Extremitäten warm</label>
-      <label><input type="radio" name="extrem" value="Bewegungsapparat: Unterschenkel und Füße beidseits kühl, ansonsten Extremitäten warm, "> Unterschenkel/Füße bds. kühl</label>
-      <label><input type="radio" name="extrem" value="Bewegungsapparat: Unterschenkel und Füße links kühl, ansonsten Extremitäten warm, "> Unterschenkel/Füße links kühl</label>
-      <label><input type="radio" name="extrem" value="Bewegungsapparat: Unterschenkel und Füße rechts kühl, ansonsten Extremitäten warm, "> Unterschenkel/Füße rechts kühl</label>
-    </div>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Ödeme</span>
-        <label><input type="radio" name="oedema" value="keine Ödeme. "> keine Ödeme</label>
-        <label><input type="radio" name="oedema" value="diskrete Ödeme an Füßen und Unterschenkeln. "> diskrete Ödeme</label>
-        <label><input type="radio" name="oedema" value="ausgeprägte Ödeme an Füßen und Unterschenkeln. "> ausgeprägte Ödeme</label>
-        <label><input type="radio" name="oedema" value="massive Ödeme ubiquitär mit Stauungsdermatitis. "> massive Ödeme</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Pulse</span>
-        <label><input type="radio" name="pulse" value="Periphere Pulse allseits gut tastbar. "> allseits gut tastbar</label>
-        <label><input type="radio" name="pulse" value="Fußpulse nicht tastbar. "> Fußpulse nicht tastbar</label>
-        <label><input type="radio" name="pulse" value="Fuß- und Kniegelenkpulse nicht tastbar. "> Fuß-/Kniepulse nicht tastbar</label>
-        <label><input type="radio" name="pulse" value="Fußpuls rechts nicht tastbar. "> Fußpuls re nicht tastbar</label>
-        <label><input type="radio" name="pulse" value="Fußpuls links nicht tastbar. "> Fußpuls li nicht tastbar</label>
-      </div>
-    </div>
-    <div class="set">
-      <span class="set-title">Muskulatur & Gelenke</span>
-      <label><input type="radio" name="Muskel" value="Normale Muskelmasse und -tonus. "> Normale Muskelmasse und -tonus</label>
-      <label><input type="radio" name="Muskel" value="Reduzierte Muskelmasse und -tonus. "> Reduzierte Muskelmasse und -tonus</label>
-      <hr style="border:0;border-top:1px solid #e2e8f0;margin:8px 0;">
-      <label><input type="radio" name="bewegung" value="Normale Beweglichkeit aller Gelenke. "> Normale Beweglichkeit</label>
-      <label><input type="radio" name="bewegung" value="Eingeschränkte Beweglichkeit "> Eingeschränkte Beweglichkeit: <input type="text" id="gelenkeText" placeholder="welches Gelenk?"></label>
-    </div>
-    <div class="set">
-      <span class="set-title">Wirbelsäule</span>
-      <label><input type="radio" name="ws" value="Kein Wirbelkörperklopfschmerz auslösbar. "> Kein Klopfschmerz</label>
-      <label><input type="radio" name="ws" value="Wirbelklopfschmerz ubiquitär. "> ubiquitär</label>
-      <label><input type="radio" name="ws" value="Wirbelklopfschmerz über HWS. "> HWS</label>
-      <label><input type="radio" name="ws" value="Wirbelklopfschmerz über BWS. "> BWS</label>
-      <label><input type="radio" name="ws" value="Wirbelklopfschmerz über LWS. "> LWS</label>
-      <label><input type="checkbox" name="tannenbaum" value="Tannenbaumphänomen. "> Tannenbaumphänomen</label>
-    </div>
-    <div class="nav-btns">
-      <button class="btn btn-secondary back">← Zurück</button>
-      <button class="btn weiter">Weiter →</button>
-    </div>
-  </div>
-
-  <!-- 8. ZNS -->
-  <div id="line8" class="line" data-title="8. ZNS">
-    <h2>8. Neurologie (ZNS)</h2>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Paresen</span>
-        <label><input type="radio" name="parese" value="ZNS: Keine Paresen, "> Keine Paresen</label>
-        <label><input type="radio" name="parese" value="ZNS: Schwache linksseitige Parese, "> schwache li Parese</label>
-        <label><input type="radio" name="parese" value="ZNS: Ausgeprägte linksseitige Parese, "> ausgeprägte li Parese</label>
-        <label><input type="radio" name="parese" value="ZNS: Schwache rechtsseitige Parese, "> schwache re Parese</label>
-        <label><input type="radio" name="parese" value="ZNS: Ausgeprägte rechtsseitige Parese, "> ausgeprägte re Parese</label>
-        <label><input type="radio" name="parese" value="ZNS: Schwache Tetraparese, "> schwache Tetraparese</label>
-        <label><input type="radio" name="parese" value="ZNS: Ausgeprägte Tetraparese, "> ausgeprägte Tetraparese</label>
-        <label><input type="checkbox" name="fazialis" value="Fazialisparese rechts, "> Fazialisparese rechts</label>
-        <label><input type="checkbox" name="fazialis" value="Fazialisparese links, "> Fazialisparese links</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Sensibilität & Sprache</span>
-        <label><input type="radio" name="sense" value="keine Sensibilitätsstörungen, "> keine Sensibilitätsstörungen</label>
-        <label><input type="radio" name="sense" value="Sensibilitätsstörungen "> Sensibilitätsstörungen: <input type="text" id="senseText" placeholder="wo?"></label>
-        <hr style="border:0;border-top:1px solid #e2e8f0;margin:8px 0;">
-        <label><input type="radio" name="Sprache" value="Sprache flüssig. "> flüssig</label>
-        <label><input type="radio" name="Sprache" value="Sprache verwaschen. "> verwaschen</label>
-        <label><input type="radio" name="Sprache" value="Sprache verlangsamt. "> verlangsamt</label>
-        <label><input type="radio" name="Sprache" value="Sprache undeutlich. "> undeutlich</label>
-        <label><input type="radio" name="Sprache" value="Wortfindungsstörungen. "> Wortfindungsstörungen</label>
-        <label><input type="radio" name="Sprache" value="keine Sprache. "> keine Sprache</label>
-      </div>
-    </div>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Reflexe</span>
-        <label><input type="radio" name="Reflex" value="Reflexe beidseits seitengleich altersentsprechend auslösbar. "> altersentsprechend seitengleich</label>
-        <label><input type="radio" name="Reflex" value="PSR, BSR, RPR, TSR beidseits seitengleich gut auslösbar. "> PSR/BSR/RPR/TSR gut</label>
-        <label><input type="radio" name="Reflex" value="PSR, BSR, RPR, TSR beidseits hyperreagibel seitengleich auslösbar. "> hyperreagibel</label>
-        <label><input type="radio" name="Reflex" value="PSR, BSR, RPR, TSR beidseits schwach seitengleich auslösbar. "> schwach</label>
-        <hr style="border:0;border-top:1px solid #e2e8f0;margin:8px 0;">
-        <label><input type="radio" name="Pathreflex" value="Pathologische Reflexe unauffällig. "> Path. Reflexe unauffällig</label>
-        <label><input type="radio" name="Pathreflex" value="Babinski links auslösbar. "> Babinski links</label>
-        <label><input type="radio" name="Pathreflex" value="Babinski rechts auslösbar. "> Babinski rechts</label>
-      </div>
-      <div class="set">
-        <span class="set-title">Koordination & Gang</span>
-        <label><input type="radio" name="halt" value="Kein Absinken in den Halteversuchen. "> Kein Absinken</label>
-        <label><input type="radio" name="halt" value="Linksseitig Absinken im Halteversuch. "> li Absinken</label>
-        <label><input type="radio" name="halt" value="Rechtsseitig Absinken im Halteversuch. "> re Absinken</label>
-        <hr style="border:0;border-top:1px solid #e2e8f0;margin:8px 0;">
-        <label><input type="radio" name="Romberg" value="Rombergversuch unauffällig. "> Romberg unauffällig</label>
-        <label><input type="radio" name="Romberg" value="Rombergversuch positiv. "> Romberg positiv</label>
-        <label><input type="radio" name="Romberg" value="Rombergversuch nicht durchführbar. "> Romberg n. d.</label>
-        <hr style="border:0;border-top:1px solid #e2e8f0;margin:8px 0;">
-        <label><input type="radio" name="Gangbild" value="Gangbild unauffällig. "> Gangbild unauffällig</label>
-        <label><input type="radio" name="Gangbild" value="Gangbild unsicher. "> Gangbild unsicher</label>
-        <label><input type="radio" name="Gangbild" value="Gangbild nicht durchführbar. "> Gangbild n. d.</label>
-      </div>
-    </div>
-    <div class="nav-btns">
-      <button class="btn btn-secondary back">← Zurück</button>
-      <button class="btn weiter">Weiter →</button>
-    </div>
-  </div>
-
-  <!-- 9. EKG -->
-  <div id="line9" class="line" data-title="9. EKG">
-    <h2>9. EKG bei Aufnahme</h2>
-    <div class="grid">
-      <div class="set">
-        <span class="set-title">Rhythmus & HF</span>
-        <label><input type="radio" name="Rhythmus" value="Sinusrhythmus, "> Sinusrhythmus</label>
-        <label><input type="radio" name="Rhythmus" value="Vorhofflimmern, "> Vorhofflimmern</label>
-        <label><input type="radio" name="Rhythmus" value="Befund ausstehend. "> Befund ausstehend</label>
-        <div style="margin-top:8px;">HF <input type="text" id="hf" class="short" placeholder="z. B. 72"> /min</div>
-      </div>
-      <div class="set">
-        <span class="set-title">Lagetyp</span>
-        <label><input type="radio" name="typ" value="Linkstyp, "> Linkstyp</label>
-        <label><input type="radio" name="typ" value="Steiltyp, "> Steiltyp</label>
-        <label><input type="radio" name="typ" value="Indifferenztyp, "> Indifferenztyp</label>
-        <label><input type="radio" name="typ" value="Überdrehter Linkstyp, "> Überdrehter Linkstyp</label>
-        <label><input type="radio" name="typ" value="Rechtstyp, "> Rechtstyp</label>
-      </div>
-    </div>
-    <div class="set">
-      <span class="set-title">Besonderheiten (Mehrfachauswahl)</span>
-      <div class="grid">
-        <div>
-          <label><input type="checkbox" name="ekgExtra" value="Schrittmacher-EKG, "> Schrittmacher-EKG</label>
-          <label><input type="checkbox" name="ekgExtra" value="Niedervoltage, "> Niedervoltage</label>
-          <label><input type="checkbox" name="ekgExtra" value="AV-Block I°, "> AV-Block I°</label>
-          <label><input type="checkbox" name="ekgExtra" value="Linksanteriorer Hemiblock, "> LAHB</label>
+    <!-- Allgemein -->
+    <div class="section">
+      <div class="section-title">Allgemeinzustand & Vigilanz</div>
+      <div class="row">
+        <span class="row-label">Vigilanz:</span>
+        <div class="pills">
+          <label><input type="radio" name="vigilanz" value="wach, " checked> wach</label>
+          <label><input type="radio" name="vigilanz" value="somnolent, "> somnolent</label>
+          <label><input type="radio" name="vigilanz" value="soporös, "> soporös</label>
+          <label><input type="radio" name="vigilanz" value="komatös, "> komatös</label>
         </div>
-        <div>
-          <label><input type="checkbox" name="ekgExtra" value="Linksschenkelblock, "> LSB</label>
-          <label><input type="checkbox" name="ekgExtra" value="Rechtsschenkelblock, "> RSB</label>
-          <label><input type="checkbox" name="ekgExtra" value="Bifaszikulärer Block, "> Bifaszikulärer Block</label>
-          <label><input type="checkbox" name="ekgExtra" value="keine ERST. "> keine ERST</label>
+      </div>
+      <div class="row">
+        <span class="row-label">Orientierung:</span>
+        <div class="pills">
+          <label><input type="radio" name="orient" value="orientiert, " checked> orientiert</label>
+          <label><input type="radio" name="orient" value="zu Ort, nicht zu Zeit orientiert, "> Ort ja / Zeit nein</label>
+          <label><input type="radio" name="orient" value="zu Zeit, nicht zu Ort orientiert, "> Zeit ja / Ort nein</label>
+          <label><input type="radio" name="orient" value="fraglich orientiert, "> fraglich</label>
+          <label><input type="radio" name="orient" value="nicht orientiert, "> nicht orientiert</label>
+          <label><input type="radio" name="orient" value="Orientierung nicht beurteilbar, "> n. beurteilbar</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">AZ:</span>
+        <div class="pills">
+          <label><input type="radio" name="az" value="in normalem AZ"> normal</label>
+          <label><input type="radio" name="az" value="in reduziertem AZ" checked> reduziert</label>
+          <label><input type="radio" name="az" value="in deutlich reduziertem AZ"> deutlich reduziert</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">EZ:</span>
+        <div class="pills">
+          <label><input type="radio" name="ez" value=" und normalem EZ." checked> normal</label>
+          <label><input type="radio" name="ez" value=" und adipösem EZ."> adipös</label>
+          <label><input type="radio" name="ez" value=" und reduziertem EZ."> reduziert</label>
+          <label><input type="radio" name="ez" value=" und kachektischem EZ."> kachektisch</label>
         </div>
       </div>
     </div>
-    <div class="nav-btns">
-      <button class="btn btn-secondary back">← Zurück</button>
-      <button class="btn weiter">Weiter →</button>
-    </div>
-  </div>
 
-  <!-- 10. Entlassung -->
-  <div id="line10" class="line" data-title="10. Verlauf">
-    <h2>10. Therapie, Verlauf & Entlassung</h2>
-    <div class="set">
-      <span class="set-title">Geschlecht</span>
-      <label><input type="radio" name="sex" value="Wir nahmen die Patientin mit der o.g. Symptomatik auf unsere Station auf.
+    <!-- Pulmo -->
+    <div class="section">
+      <div class="section-title">Pulmo</div>
+      <div class="row">
+        <span class="row-label">Atemfrequenz:</span>
+        <input type="text" id="af" class="short" placeholder="z.B. 16"> /min
+      </div>
+      <div class="row">
+        <span class="row-label">Atemgeräusch:</span>
+        <div class="pills">
+          <label><input type="checkbox" name="pulmoAg" value="sehr leises AG ubiquitär"> sehr leise</label>
+          <label><input type="checkbox" name="pulmoAg" value="leises AG ubiquitär"> leise</label>
+          <label><input type="checkbox" name="pulmoAg" value="abgeschwächtes AG"> abgeschwächt</label>
+          <label><input type="checkbox" name="pulmoAg" value="abgeschwächter Klopfschall"> KS abgeschwächt</label>
+          <label><input type="checkbox" name="pulmoAg" value="hypersonorer Klopfschall"> KS hypersonor</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Nebengeräusche:</span>
+        <div class="pills">
+          <label><input type="checkbox" name="pulmoRg" value="Giemen"> Giemen</label>
+          <label><input type="checkbox" name="pulmoRg" value="Brummen"> Brummen</label>
+          <label><input type="checkbox" name="pulmoRg" value="feuchte RGs"> feuchte RGs</label>
+          <label><input type="checkbox" name="pulmoRg" value="grobblasige RGs"> grobblasig</label>
+          <label><input type="checkbox" name="pulmoRg" value="feinblasige klingende RGs"> feinblasig klingend</label>
+          <label><input type="checkbox" name="pulmoRg" value="Knisterrascheln"> Knisterrascheln</label>
+          <input type="text" id="pulmoOrt" placeholder="wo? (z.B. li basal)">
+        </div>
+      </div>
+    </div>
 
-Wir entlassen Frau .. in kardiopulmonal stabilem Zustand "> weibliche Patientin</label>
-      <label><input type="radio" name="sex" value="Wir nahmen den Patienten mit der o.g. Symptomatik auf unsere Station auf.
+    <!-- Cor -->
+    <div class="section">
+      <div class="section-title">Cor</div>
+      <div class="row">
+        <span class="row-label">Frequenz:</span>
+        <div class="pills">
+          <label><input type="radio" name="corFreq" value="normofrequent, " checked> normofrequent</label>
+          <label><input type="radio" name="corFreq" value="tachykard, "> tachykard</label>
+          <label><input type="radio" name="corFreq" value="bradykard, "> bradykard</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Rhythmus:</span>
+        <div class="pills">
+          <label><input type="radio" name="corRhyth" value="rhythmisch, " checked> rhythmisch</label>
+          <label><input type="radio" name="corRhyth" value="arrhythmisch, "> arrhythmisch</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Herztöne:</span>
+        <div class="pills">
+          <label><input type="radio" name="htLaut" value="normal laut, " checked> normal laut</label>
+          <label><input type="radio" name="htLaut" value="leise, "> leise</label>
+          <label><input type="radio" name="htLaut" value="laut, "> laut</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Geräusche:</span>
+        <div class="pills">
+          <label><input type="radio" name="hg" value="kein vitientypisches Geräusch." checked> kein Geräusch</label>
+          <label><input type="radio" name="hg" value="Herzgeräusch: "> Herzgeräusch</label>
+          <input type="text" id="hgText" placeholder="z.B. Systolikum">
+        </div>
+      </div>
+    </div>
 
-Wir entlassen Herrn .. in kardiopulmonal stabilem Zustand "> männlicher Patient</label>
+    <!-- Abdomen -->
+    <div class="section">
+      <div class="section-title">Abdomen</div>
+      <div class="row">
+        <span class="row-label">Bauchdecke:</span>
+        <div class="pills">
+          <label><input type="radio" name="bd" value="weich, " checked> weich</label>
+          <label><input type="radio" name="bd" value="gespannt, "> gespannt</label>
+          <label><input type="radio" name="bd" value="bretthart, "> bretthart</label>
+          <label><input type="checkbox" name="abwehr" value="Abwehrspannung, "> Abwehrspannung</label>
+          <label><input type="checkbox" name="abwehr" value="Resistenz tastbar, "> Resistenz</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Druckschmerz:</span>
+        <div class="pills">
+          <label><input type="radio" name="ds" value="kein DS, " checked> kein DS</label>
+          <label><input type="radio" name="ds" value="DS Epigastrium, "> Epigastrium</label>
+          <label><input type="radio" name="ds" value="DS re. OB, "> re. OB</label>
+          <label><input type="radio" name="ds" value="DS li. OB, "> li. OB</label>
+          <label><input type="radio" name="ds" value="DS re. UB, "> re. UB</label>
+          <label><input type="radio" name="ds" value="DS li. UB, "> li. UB</label>
+          <label><input type="radio" name="ds" value="diffuser DS ubiquitär, "> ubiquitär</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Darmgeräusche:</span>
+        <div class="pills">
+          <label><input type="radio" name="dg" value="regelrechte Peristaltik in allen Quadranten, " checked> regelrecht</label>
+          <label><input type="radio" name="dg" value="lebhafte Darmgeräusche, "> lebhaft</label>
+          <label><input type="radio" name="dg" value="spärliche Darmgeräusche, "> spärlich</label>
+          <label><input type="radio" name="dg" value="hochgestellte Darmgeräusche, "> hochgestellt</label>
+          <label><input type="radio" name="dg" value="Totenstille, "> Totenstille</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Leber / Nieren:</span>
+        <div class="pills">
+          <label><input type="radio" name="leber" value="Leber nicht vergrößert, " checked> Leber o.B.</label>
+          <label><input type="radio" name="leber" value="Leber vergrößert tastbar, "> Leber vergrößert</label>
+          <label><input type="radio" name="nks" value="kein Nierenklopfschmerz." checked> kein NKS</label>
+          <label><input type="radio" name="nks" value="NKS rechts."> NKS re</label>
+          <label><input type="radio" name="nks" value="NKS links."> NKS li</label>
+          <label><input type="radio" name="nks" value="NKS bds."> NKS bds.</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">DRU / Hernien:</span>
+        <div class="pills">
+          <label><input type="checkbox" name="abdExtra" value="Meteorismus"> Meteorismus</label>
+          <label><input type="checkbox" name="abdExtra" value="Nabelhernie"> Nabelhernie</label>
+          <label><input type="checkbox" name="abdExtra" value="Leistenhernie re."> LH re</label>
+          <label><input type="checkbox" name="abdExtra" value="Leistenhernie li."> LH li</label>
+          <label><input type="checkbox" name="abdExtra" value="DRU o.B."> DRU o.B.</label>
+          <label><input type="checkbox" name="abdExtra" value="Blut am Fingerling"> Blut a.F.</label>
+          <label><input type="checkbox" name="abdExtra" value="Meläna"> Meläna</label>
+        </div>
+      </div>
     </div>
-    <div class="set">
-      <span class="set-title">Entlassung wohin?</span>
-      <label><input type="radio" name="home" value="in ihre häusliche Umgebung und in Ihre weitere ambulante Betreuung."> nach Hause (w)</label>
-      <label><input type="radio" name="home" value="in seine häusliche Umgebung und in Ihre weitere ambulante Betreuung."> nach Hause (m)</label>
-      <label><input type="radio" name="home" value="in das Pflegeheim und in Ihre weitere ambulante Betreuung."> ins Pflegeheim</label>
-      <label><input type="radio" name="home" value="in die Kurzzeitpflege und in Ihre weitere ambulante Betreuung."> in die Kurzzeitpflege</label>
-      <label><input type="radio" name="home" value=".. und in Ihre weitere ambulante Betreuung."> unklare Entlassung</label>
+
+    <!-- Kopf/Hals, Haut, Extremitäten, ZNS -->
+    <div class="section">
+      <div class="section-title">Kopf/Hals, Extremitäten & ZNS</div>
+      <div class="row">
+        <span class="row-label">Kopf/Hals:</span>
+        <div class="pills">
+          <label><input type="checkbox" name="mening" value="Meningismus"> Meningismus</label>
+          <label><input type="radio" name="pup" value="Pupillen isokor, reagibel auf Licht und Konvergenz." checked> Pupillen o.B.</label>
+          <label><input type="radio" name="pup" value="Pupillen anisokor re > li."> Anisokor re>li</label>
+          <label><input type="radio" name="pup" value="Pupillen anisokor li > re."> Anisokor li>re</label>
+          <label><input type="checkbox" name="kopfExtra" value="Zunge trocken"> Zunge trocken</label>
+          <label><input type="checkbox" name="kopfExtra" value="Konjunktiven blass"> Konj. blass</label>
+          <label><input type="checkbox" name="kopfExtra" value="Skleren ikterisch"> ikterisch</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Extremitäten:</span>
+        <div class="pills">
+          <label><input type="radio" name="extTemp" value="Extremitäten warm, " checked> warm</label>
+          <label><input type="radio" name="extTemp" value="US/Füße bds. kühl, "> bds. kühl</label>
+          <label><input type="radio" name="extTemp" value="US/Füße li. kühl, "> li. kühl</label>
+          <label><input type="radio" name="extTemp" value="US/Füße re. kühl, "> re. kühl</label>
+          <label><input type="radio" name="pulse" value="Pulse allseits tastbar, " checked> Pulse tastbar</label>
+          <label><input type="radio" name="pulse" value="Fußpulse nicht tastbar, "> Fußpulse n.t.</label>
+          <label><input type="radio" name="oedem" value="keine Beinödeme." checked> keine Ödeme</label>
+          <label><input type="radio" name="oedem" value="diskrete Beinödeme."> diskrete Ödeme</label>
+          <label><input type="radio" name="oedem" value="ausgeprägte Beinödeme."> ausgeprägte Ödeme</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">ZNS:</span>
+        <div class="pills">
+          <label><input type="radio" name="zns" value="Kein FND" checked> Kein FND</label>
+          <label><input type="radio" name="zns" value="Parese li."> Parese li</label>
+          <label><input type="radio" name="zns" value="Parese re."> Parese re</label>
+          <label><input type="checkbox" name="znsExtra" value="Fazialisparese"> Fazialisparese</label>
+          <label><input type="checkbox" name="znsExtra" value="Sprache verwaschen"> verwaschen</label>
+          <label><input type="checkbox" name="znsExtra" value="Babinski li."> Babinski li</label>
+          <label><input type="checkbox" name="znsExtra" value="Babinski re."> Babinski re</label>
+          <label><input type="checkbox" name="znsExtra" value="Gangbild unsicher"> Gang unsicher</label>
+        </div>
+      </div>
     </div>
-    <div class="nav-btns">
-      <button class="btn btn-secondary back">← Zurück</button>
-      <button class="btn" onclick="copyText()">Text kopieren</button>
+
+    <!-- EKG -->
+    <div class="section">
+      <div class="section-title">EKG</div>
+      <div class="row">
+        <span class="row-label">Rhythmus / HF:</span>
+        <div class="pills">
+          <label><input type="radio" name="ekgRhy" value="SR, " checked> SR</label>
+          <label><input type="radio" name="ekgRhy" value="VHF, "> VHF</label>
+          <label><input type="radio" name="ekgRhy" value="SM-EKG, "> SM</label>
+          <label><input type="radio" name="ekgTyp" value="LT, " checked> LT</label>
+          <label><input type="radio" name="ekgTyp" value="IT, "> IT</label>
+          <label><input type="radio" name="ekgTyp" value="ST, "> ST</label>
+          <label><input type="radio" name="ekgTyp" value="ÜLT, "> ÜLT</label>
+          <label><input type="radio" name="ekgTyp" value="RT, "> RT</label>
+        </div>
+        HF <input type="text" id="hf" class="short" placeholder="67"> /min
+      </div>
+      <div class="row">
+        <span class="row-label">RS-Umschlag:</span>
+        <div class="pills">
+          <label><input type="radio" name="rs" value="RS-Umschlag in V1/V2, "> V1/V2</label>
+          <label><input type="radio" name="rs" value="RS-Umschlag in V2/V3, " checked> V2/V3</label>
+          <label><input type="radio" name="rs" value="RS-Umschlag in V3/V4, "> V3/V4</label>
+          <label><input type="radio" name="rs" value="RS-Umschlag in V4/V5, "> V4/V5</label>
+          <label><input type="radio" name="rs" value="RS-Umschlag in V5/V6, "> V5/V6</label>
+          <label><input type="radio" name="rs" value="kein RS-Umschlag, "> keiner</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Blöcke / ERST:</span>
+        <div class="pills">
+          <label><input type="checkbox" name="ekgBlock" value="AV-Block I°, "> AV I°</label>
+          <label><input type="checkbox" name="ekgBlock" value="LAHB, "> LAHB</label>
+          <label><input type="checkbox" name="ekgBlock" value="LSB, "> LSB</label>
+          <label><input type="checkbox" name="ekgBlock" value="RSB, "> RSB</label>
+          <label><input type="radio" name="erst" value="keine ERST" checked> keine ERST</label>
+          <label><input type="radio" name="erst" value="blockbedingte ERST"> blockbed. ERST</label>
+          <label><input type="radio" name="erst" value="ERST: "> andere</label>
+        </div>
+      </div>
     </div>
+
   </div>
 
   <!-- Ausgabe -->
-  <div class="output-card">
+  <div class="output-col">
     <div class="output-header">
-      <h3>Generierter Befundtext</h3>
-      <div>
-        <button class="btn" onclick="copyText()">Kopieren</button>
-        <span id="copyFeedback" class="copy-feedback"></span>
-      </div>
+      <h2>Befundtext (Live)</h2>
+      <span id="copyFeedback" class="copy-feedback"></span>
     </div>
     <div id="output"></div>
+    <div class="actions">
+      <button class="btn" onclick="copyText()">Kopieren</button>
+      <button class="btn btn-reset" onclick="resetForm()">Zurücksetzen</button>
+    </div>
   </div>
 </div>
 
 <script>
-  const steps = Array.from(document.querySelectorAll('.line'));
-  const tabsEl = document.getElementById('tabs');
-  const progressFill = document.getElementById('progressFill');
-  let currentStep = 0;
-
-  // Reiter (Tabs) erstellen
-  steps.forEach((step, idx) => {
-    const btn = document.createElement('button');
-    btn.className = 'tab-btn' + (idx === 0 ? ' active' : '');
-    btn.textContent = step.dataset.title;
-    btn.onclick = () => showStep(idx);
-    tabsEl.appendChild(btn);
-  });
-
-  function showStep(idx) {
-    steps[currentStep].classList.remove('active');
-    tabsEl.children[currentStep].classList.remove('active');
-    currentStep = idx;
-    steps[currentStep].classList.add('active');
-    tabsEl.children[currentStep].classList.add('active');
-    progressFill.style.width = ((currentStep + 1) / steps.length * 100) + '%';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  function radio(name) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    return el ? el.value : '';
+  }
+  function checks(name) {
+    return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
   }
 
-  document.querySelectorAll('.weiter').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (currentStep < steps.length - 1) showStep(currentStep + 1);
-    });
-  });
+  function generate() {
+    const lines = [];
 
-  document.querySelectorAll('.back').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      if (currentStep > 0) showStep(currentStep - 1);
-    });
-  });
+    // 1. Allgemein
+    lines.push(`Pat. ${radio('vigilanz')}${radio('orient')}${radio('az')}${radio('ez')}`);
 
-  function val(name) {
-    const checked = document.querySelectorAll(`input[name="${name}"]:checked`);
-    return Array.from(checked).map(el => el.value).join('');
-  }
-
-  function generateText() {
-    let lines = [];
-
-    // 1. AZ
-    lines.push(val('AZ') + val('Orientierung') + val('EZ'));
-
-    // 2. Cor
-    let hg = val('HG');
-    if (hg === 'Herzgeräusch: ') {
-      hg += (document.getElementById('hgText').value.trim() || '##') + '.';
+    // 2. Pulmo
+    const af = document.getElementById('af').value.trim();
+    const ag = checks('pulmoAg');
+    const rg = checks('pulmoRg');
+    const ort = document.getElementById('pulmoOrt').value.trim();
+    let pulmoParts = [];
+    if (af) pulmoParts.push(`AF ${af}/min.`);
+    pulmoParts.push(ag.length ? ag.join(', ') + '.' : 'VAG bds.');
+    if (rg.length) {
+      pulmoParts.push(rg.join(', ') + (ort ? ` (${ort})` : '') + '.');
+    } else {
+      pulmoParts.push('keine RGs.');
     }
-    lines.push(val('corFreq') + val('corRhyth') + val('htLaut') + val('htSpalt') + hg);
+    lines.push(`Pulmo: ${pulmoParts.join(' ')}`);
 
-    // 3. Pulmo
-    let af = document.getElementById('af').value.trim();
-    let pulmoAg = val('pulmoAg') || 'VAG bds. ';
-    let pulmoRg = val('pulmoRg') || 'Keine RGs.';
-    lines.push('Pulmo: ' + (af ? `AF ${af}/min. ` : '') + val('zwerchfell') + val('atemverschieb') + pulmoAg + pulmoRg);
+    // 3. Cor
+    let hg = radio('hg');
+    const hgText = document.getElementById('hgText').value.trim();
+    if (hg === 'Herzgeräusch: ') hg += (hgText || '##') + '.';
+    lines.push(`Cor: ${radio('htLaut')}${radio('corRhyth')}${radio('corFreq')}${hg}`);
 
     // 4. Abdomen
-    let res = val('res');
-    if (res === 'Resistenz tastbar: ') {
-      res += (document.getElementById('resText').value.trim() || '##') + '. ';
-    }
-    lines.push(val('bd') + val('abwehr') + res + val('ds') + val('dg') + val('dgQuad') + val('abdExtra') + val('nierenMilz') + val('nks') + val('leberCm') + val('leberKons') + val('dru'));
+    const abw = checks('abwehr').join('');
+    const abdExtra = checks('abdExtra');
+    let abd = `Abdomen: ${radio('bd')}${abw}${radio('ds')}${radio('dg')}${radio('leber')}${radio('nks')}`;
+    if (abdExtra.length) abd += ` ${abdExtra.join(', ')}.`;
+    lines.push(abd);
 
     // 5. Kopf/Hals
-    let kopf = val('Kopf') + val('schadel') + val('Visus00') + val('konj') + val('pupille') + val('pupille1') + val('pupille2') + val('Zunge') + val('Rachen') + val('Foetor') + val('Schild');
-    if (kopf.trim()) lines.push(kopf);
+    const mening = checks('mening').length ? 'Meningismus, ' : 'Kein Meningismus, ';
+    const kopfExtra = checks('kopfExtra');
+    let kopf = `Kopf/Hals: ${mening}${radio('pup')}`;
+    if (kopfExtra.length) kopf += ` ${kopfExtra.join(', ')}.`;
+    lines.push(kopf);
 
-    // 6. Haut
-    let haut = val('Haut1') + val('Haut') + val('lymph');
-    if (haut.trim()) lines.push(haut);
+    // 6. Extremitäten
+    lines.push(`${radio('extTemp')}${radio('pulse')}${radio('oedem')}`);
 
-    // 7. Bewegungsapparat
-    let bew = val('bewegung');
-    if (bew === 'Eingeschränkte Beweglichkeit ') {
-      bew += (document.getElementById('gelenkeText').value.trim() || '##') + '. ';
-    }
-    let ext = val('extrem') + val('oedema') + val('pulse') + val('Muskel') + bew + val('ws') + val('tannenbaum');
-    if (ext.trim()) lines.push(ext);
+    // 7. ZNS
+    const znsExtra = checks('znsExtra');
+    let zns = `ZNS: ${radio('zns')}`;
+    if (znsExtra.length) zns += `, ${znsExtra.join(', ')}`;
+    lines.push(zns);
 
-    // 8. ZNS
-    let sense = val('sense');
-    if (sense === 'Sensibilitätsstörungen ') {
-      sense += (document.getElementById('senseText').value.trim() || '##') + ', ';
-    }
-    let zns = val('parese') + val('fazialis') + sense + val('Sprache') + val('Reflex') + val('Pathreflex') + val('halt') + val('Romberg') + val('Gangbild');
-    if (zns.trim()) lines.push(zns);
+    // 8. EKG
+    const hf = document.getElementById('hf').value.trim();
+    const hfStr = hf ? `HF ${hf}/min, ` : '';
+    const blocks = checks('ekgBlock').join('');
+    lines.push(`\nEKG: ${radio('ekgRhy')}${radio('ekgTyp')}${hfStr}${radio('rs')}${blocks}${radio('erst')}`);
 
-    // 9. EKG
-    let hf = document.getElementById('hf').value.trim();
-    let ekg = val('Rhythmus') + (hf ? `HF ${hf}/min. ` : '') + val('typ') + val('ekgExtra');
-    if (ekg.trim()) {
-      lines.push('\nUntersuchungsbefunde:\nLabor: Siehe Anhang\n\nEKG bei Aufnahme: ' + ekg);
-    }
-
-    // 10. Verlauf
-    let verlauf = val('sex') + val('home');
-    if (verlauf.trim()) {
-      lines.push('\nTherapie und Verlauf:\n' + verlauf);
-    }
-
-    document.getElementById('output').textContent = lines.filter(Boolean).join('\n').trim();
+    document.getElementById('output').textContent = lines.join('\n');
   }
 
   function copyText() {
-    const text = document.getElementById('output').textContent;
-    navigator.clipboard.writeText(text).then(() => {
+    navigator.clipboard.writeText(document.getElementById('output').textContent).then(() => {
       const fb = document.getElementById('copyFeedback');
       fb.textContent = 'Kopiert!';
-      setTimeout(() => fb.textContent = '', 2000);
+      setTimeout(() => fb.textContent = '', 1800);
     });
   }
 
+  function resetForm() {
+    document.querySelectorAll('input').forEach(el => {
+      if (el.type === 'text') el.value = '';
+      else el.checked = el.defaultChecked;
+    });
+    generate();
+  }
+
   document.querySelectorAll('input').forEach(el => {
-    el.addEventListener('change', generateText);
-    el.addEventListener('input', generateText);
+    el.addEventListener('change', generate);
+    el.addEventListener('input', generate);
   });
 
-  generateText();
+  generate();
 </script>
 </body>
 </html>
