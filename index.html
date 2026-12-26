@@ -27,7 +27,7 @@
       max-width: 1180px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 380px;
+      grid-template-columns: 1fr 390px;
       gap: 14px;
       align-items: start;
     }
@@ -67,9 +67,8 @@
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--muted);
-      min-width: 95px;
+      min-width: 105px;
     }
-    /* Pill-Buttons statt klobiger Radio/Checkbox-Listen */
     .pills {
       display: flex;
       flex-wrap: wrap;
@@ -108,7 +107,7 @@
       border-radius: 6px;
       padding: 3px 6px;
       font-size: 0.82rem;
-      width: 110px;
+      width: 120px;
     }
     input[type="text"].short { width: 52px; }
     /* Sticky Output Box */
@@ -125,7 +124,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       gap: 8px;
     }
     .output-header h2 {
@@ -133,18 +132,37 @@
       margin: 0;
       color: var(--primary);
     }
+    .edit-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .edit-hint.manual {
+      color: #b45309;
+      font-weight: 600;
+    }
     #output {
+      width: 100%;
+      min-height: 240px;
+      resize: vertical;
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 10px;
+      font-family: inherit;
       font-size: 0.86rem;
-      white-space: pre-wrap;
-      min-height: 210px;
+      line-height: 1.45;
+      color: var(--text);
       margin-bottom: 10px;
+    }
+    #output:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
     }
     .actions {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       align-items: center;
     }
@@ -154,16 +172,16 @@
       border: none;
       padding: 8px 14px;
       border-radius: 8px;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
     .btn:hover { background: #0d9488; }
-    .btn-reset {
+    .btn-secondary {
       background: #e2e8f0;
       color: #334155;
     }
-    .btn-reset:hover { background: #cbd5e1; }
+    .btn-secondary:hover { background: #cbd5e1; }
     .copy-feedback {
       font-size: 0.82rem;
       color: var(--primary);
@@ -228,11 +246,19 @@
       <div class="row">
         <span class="row-label">Atemgeräusch:</span>
         <div class="pills">
-          <label><input type="checkbox" name="pulmoAg" value="sehr leises AG ubiquitär"> sehr leise</label>
-          <label><input type="checkbox" name="pulmoAg" value="leises AG ubiquitär"> leise</label>
-          <label><input type="checkbox" name="pulmoAg" value="abgeschwächtes AG"> abgeschwächt</label>
-          <label><input type="checkbox" name="pulmoAg" value="abgeschwächter Klopfschall"> KS abgeschwächt</label>
-          <label><input type="checkbox" name="pulmoAg" value="hypersonorer Klopfschall"> KS hypersonor</label>
+          <label><input type="radio" name="pulmoAg" value="VAG bds." checked> VAG</label>
+          <label><input type="radio" name="pulmoAg" value="sehr leises AG ubiquitär"> sehr leise</label>
+          <label><input type="radio" name="pulmoAg" value="leises AG ubiquitär"> leise</label>
+          <label><input type="radio" name="pulmoAg" value="abgeschwächtes AG links"> abgeschwächt links</label>
+          <label><input type="radio" name="pulmoAg" value="abgeschwächtes AG rechts"> abgeschwächt rechts</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">Klopfschall:</span>
+        <div class="pills">
+          <label><input type="checkbox" name="pulmoKs" value="KS abgeschwächt links basal"> KS abgeschwächt links basal</label>
+          <label><input type="checkbox" name="pulmoKs" value="KS abgeschwächt rechts basal"> KS abgeschwächt rechts basal</label>
+          <label><input type="checkbox" name="pulmoKs" value="hypersonorer Klopfschall"> hypersonor</label>
         </div>
       </div>
       <div class="row">
@@ -240,9 +266,8 @@
         <div class="pills">
           <label><input type="checkbox" name="pulmoRg" value="Giemen"> Giemen</label>
           <label><input type="checkbox" name="pulmoRg" value="Brummen"> Brummen</label>
-          <label><input type="checkbox" name="pulmoRg" value="feuchte RGs"> feuchte RGs</label>
-          <label><input type="checkbox" name="pulmoRg" value="grobblasige RGs"> grobblasig</label>
-          <label><input type="checkbox" name="pulmoRg" value="feinblasige klingende RGs"> feinblasig klingend</label>
+          <label><input type="checkbox" name="pulmoRg" value="feuchte grobblasige RGs"> feuchte grobblasige RGs</label>
+          <label><input type="checkbox" name="pulmoRg" value="feuchte feinblasige RGs"> feuchte feinblasige RGs</label>
           <label><input type="checkbox" name="pulmoRg" value="Knisterrascheln"> Knisterrascheln</label>
           <input type="text" id="pulmoOrt" placeholder="wo? (z.B. li basal)">
         </div>
@@ -278,9 +303,24 @@
       <div class="row">
         <span class="row-label">Geräusche:</span>
         <div class="pills">
-          <label><input type="radio" name="hg" value="kein vitientypisches Geräusch." checked> kein Geräusch</label>
-          <label><input type="radio" name="hg" value="Herzgeräusch: "> Herzgeräusch</label>
-          <input type="text" id="hgText" placeholder="z.B. Systolikum">
+          <label><input type="radio" name="hg" value="kein" checked> kein Geräusch</label>
+          <label><input type="radio" name="hg" value="1/6"> 1/6</label>
+          <label><input type="radio" name="hg" value="2/6"> 2/6</label>
+          <label><input type="radio" name="hg" value="3/6"> 3/6</label>
+          <label><input type="radio" name="hg" value="4/6"> 4/6</label>
+          <label><input type="radio" name="hg" value="5/6"> 5/6</label>
+          <label><input type="radio" name="hg" value="6/6"> 6/6</label>
+        </div>
+      </div>
+      <div class="row">
+        <span class="row-label">p.m. / Ausstr.:</span>
+        <div class="pills">
+          <label><input type="checkbox" name="hgType" value="Systolikum" class="hg-detail"> Systolikum</label>
+          <label><input type="radio" name="hgPm" value="über Erb" class="hg-detail"> über Erb</label>
+          <label><input type="radio" name="hgPm" value="über 1. ICR rechts" class="hg-detail"> 1. ICR rechts</label>
+          <label><input type="radio" name="hgPm" value="MCL 5. ICR links" class="hg-detail"> MCL 5. ICR links</label>
+          <label><input type="checkbox" name="hgAus" value="Ausstrahlung in die Schulter" class="hg-detail"> Ausstr. Schulter</label>
+          <label><input type="checkbox" name="hgAus" value="Ausstrahlung in die Carotiden" class="hg-detail"> Ausstr. Carotiden</label>
         </div>
       </div>
     </div>
@@ -332,20 +372,20 @@
         </div>
       </div>
       <div class="row">
-        <span class="row-label">DRU / Hernien:</span>
+        <span class="row-label">Hernien / DRU:</span>
         <div class="pills">
           <label><input type="checkbox" name="abdExtra" value="Meteorismus"> Meteorismus</label>
           <label><input type="checkbox" name="abdExtra" value="Nabelhernie"> Nabelhernie</label>
           <label><input type="checkbox" name="abdExtra" value="Leistenhernie re."> LH re</label>
           <label><input type="checkbox" name="abdExtra" value="Leistenhernie li."> LH li</label>
-          <label><input type="checkbox" name="abdExtra" value="DRU o.B."> DRU o.B.</label>
-          <label><input type="checkbox" name="abdExtra" value="Blut am Fingerling"> Blut a.F.</label>
-          <label><input type="checkbox" name="abdExtra" value="Meläna"> Meläna</label>
+          <label><input type="checkbox" name="dru" value="o.B."> DRU o.B.</label>
+          <label><input type="checkbox" name="dru" value="Blut am Fingerling"> Blut am Fingerling</label>
+          <label><input type="checkbox" name="dru" value="Meläna"> Meläna</label>
         </div>
       </div>
     </div>
 
-    <!-- Kopf/Hals, Haut, Extremitäten, ZNS -->
+    <!-- Kopf/Hals, Extremitäten, ZNS -->
     <div class="section">
       <div class="section-title">Kopf/Hals, Extremitäten & ZNS</div>
       <div class="row">
@@ -433,21 +473,27 @@
 
   </div>
 
-  <!-- Ausgabe -->
+  <!-- Editierbare Ausgabe -->
   <div class="output-col">
     <div class="output-header">
-      <h2>Befundtext (Live)</h2>
+      <h2>Befundtext (editierbar)</h2>
       <span id="copyFeedback" class="copy-feedback"></span>
     </div>
-    <div id="output"></div>
+    <div id="editHint" class="edit-hint">Aktualisiert automatisch beim Klicken – du kannst direkt im Textfeld tippen.</div>
+    <textarea id="output" spellcheck="false"></textarea>
     <div class="actions">
       <button class="btn" onclick="copyText()">Kopieren</button>
-      <button class="btn btn-reset" onclick="resetForm()">Zurücksetzen</button>
+      <button class="btn btn-secondary" onclick="forceGenerate()">Neu generieren</button>
+      <button class="btn btn-secondary" onclick="resetForm()">Zurücksetzen</button>
     </div>
   </div>
 </div>
 
 <script>
+  const outputEl = document.getElementById('output');
+  const editHint = document.getElementById('editHint');
+  let manuallyEdited = false;
+
   function radio(name) {
     const el = document.querySelector(`input[name="${name}"]:checked`);
     return el ? el.value : '';
@@ -456,7 +502,7 @@
     return Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(el => el.value);
   }
 
-  function generate() {
+  function buildText() {
     const lines = [];
 
     // 1. Allgemein
@@ -464,12 +510,14 @@
 
     // 2. Pulmo
     const af = document.getElementById('af').value.trim();
-    const ag = checks('pulmoAg');
+    const ag = radio('pulmoAg');
+    const ks = checks('pulmoKs');
     const rg = checks('pulmoRg');
     const ort = document.getElementById('pulmoOrt').value.trim();
-    let pulmoParts = [];
+    const pulmoParts = [];
     if (af) pulmoParts.push(`AF ${af}/min.`);
-    pulmoParts.push(ag.length ? ag.join(', ') + '.' : 'VAG bds.');
+    if (ag) pulmoParts.push(ag + '.');
+    if (ks.length) pulmoParts.push(ks.join(', ') + '.');
     if (rg.length) {
       pulmoParts.push(rg.join(', ') + (ort ? ` (${ort})` : '') + '.');
     } else {
@@ -478,16 +526,29 @@
     lines.push(`Pulmo: ${pulmoParts.join(' ')}`);
 
     // 3. Cor
-    let hg = radio('hg');
-    const hgText = document.getElementById('hgText').value.trim();
-    if (hg === 'Herzgeräusch: ') hg += (hgText || '##') + '.';
-    lines.push(`Cor: ${radio('htLaut')}${radio('corRhyth')}${radio('corFreq')}${hg}`);
+    const hgVal = radio('hg');
+    const hgType = checks('hgType');
+    const hgPm = radio('hgPm');
+    const hgAus = checks('hgAus');
+    let hgText = 'kein vitientypisches Geräusch.';
+    if (hgVal !== 'kein' || hgType.length || hgPm || hgAus.length) {
+      const parts = [];
+      if (hgVal !== 'kein') parts.push(hgVal);
+      if (hgType.length) parts.push(hgType.join(', '));
+      let str = parts.length ? parts.join(' ') : 'Herzgeräusch';
+      if (hgPm) str += ` mit p.m. ${hgPm}`;
+      if (hgAus.length) str += `, ${hgAus.join(', ')}`;
+      hgText = str + '.';
+    }
+    lines.push(`Cor: ${radio('htLaut')}${radio('corRhyth')}${radio('corFreq')}${hgText}`);
 
     // 4. Abdomen
     const abw = checks('abwehr').join('');
     const abdExtra = checks('abdExtra');
+    const dru = checks('dru');
     let abd = `Abdomen: ${radio('bd')}${abw}${radio('ds')}${radio('dg')}${radio('leber')}${radio('nks')}`;
     if (abdExtra.length) abd += ` ${abdExtra.join(', ')}.`;
+    if (dru.length) abd += ` DRU: ${dru.join(', ')}.`;
     lines.push(abd);
 
     // 5. Kopf/Hals
@@ -512,11 +573,23 @@
     const blocks = checks('ekgBlock').join('');
     lines.push(`\nEKG: ${radio('ekgRhy')}${radio('ekgTyp')}${hfStr}${radio('rs')}${blocks}${radio('erst')}`);
 
-    document.getElementById('output').textContent = lines.join('\n');
+    return lines.join('\n');
+  }
+
+  function generate() {
+    if (manuallyEdited) return;
+    outputEl.value = buildText();
+  }
+
+  function forceGenerate() {
+    manuallyEdited = false;
+    editHint.textContent = 'Aktualisiert automatisch beim Klicken – du kannst direkt im Textfeld tippen.';
+    editHint.classList.remove('manual');
+    outputEl.value = buildText();
   }
 
   function copyText() {
-    navigator.clipboard.writeText(document.getElementById('output').textContent).then(() => {
+    navigator.clipboard.writeText(outputEl.value).then(() => {
       const fb = document.getElementById('copyFeedback');
       fb.textContent = 'Kopiert!';
       setTimeout(() => fb.textContent = '', 1800);
@@ -528,15 +601,22 @@
       if (el.type === 'text') el.value = '';
       else el.checked = el.defaultChecked;
     });
-    generate();
+    forceGenerate();
   }
+
+  // Wenn man manuell im Textfeld tippt, automatisches Überschreiben pausieren
+  outputEl.addEventListener('input', () => {
+    manuallyEdited = true;
+    editHint.textContent = 'Manuell bearbeitet (Klicks überschreiben nicht). Für Reset „Neu generieren“ klicken.';
+    editHint.classList.add('manual');
+  });
 
   document.querySelectorAll('input').forEach(el => {
     el.addEventListener('change', generate);
     el.addEventListener('input', generate);
   });
 
-  generate();
+  forceGenerate();
 </script>
 </body>
 </html>
